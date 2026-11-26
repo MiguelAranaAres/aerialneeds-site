@@ -18,6 +18,10 @@ import path from "node:path";
 import dns from "node:dns/promises";
 
 const cfg = JSON.parse(fs.readFileSync(new URL("./config.json", import.meta.url)));
+// Official business identity (must match Shopify, Google Merchant Center and the Florida registration).
+const BIZ = { legalName: "Ares Entertainment LLC", street: "3737 Los Altos Loop, Apt 201", city: "Kissimmee", region: "FL", postal: "34746-2629", country: "US", phone: "+1 516-860-0286", phoneHref: "+15168600286" };
+const BIZ_ADDR = `${BIZ.street}, ${BIZ.city}, ${BIZ.region} ${BIZ.postal}, USA`;
+const BIZ_LD = { "@type": "PostalAddress", streetAddress: BIZ.street, addressLocality: BIZ.city, addressRegion: BIZ.region, postalCode: BIZ.postal, addressCountry: BIZ.country };
 const SITE_URL = (process.env.SITE_URL || cfg.siteUrl).replace(/\/$/, "");
 const GUIDES = JSON.parse(fs.readFileSync(new URL("./content/guides.json", import.meta.url)));
 // BASE / PREVIEW / FALLBACK are decided at build time by resolveMode():
@@ -58,7 +62,7 @@ const T = {
     home: "Home", allProducts: "All products",
     eyebrow: "Aerial · Circus · Fire", hero: "ELEVATE YOUR PERFORMANCE",
     lead: "Built for Those Who Dare to Fly. Wrist wraps, tape, grips, protection and fire gear chosen for aerial training.",
-    shopAll: "Shop all gear", kits: "Training kits", byCat: "Shop by category", kitsH: "Aerial Essentials kits", save: "Save up to 35%",
+    shopAll: "Shop all gear", kits: "Training kits", byCat: "Shop by category", kitsH: "Aerial Training Kits", save: "Save up to 35%",
     gear: "Training gear", viewAll: "View all", fireH: "Fire Mecca Partnership", fireSub: "American-made fire performance gear", shopFire: "Shop Fire Mecca",
     contactH: "Contact us", contactP: "Questions about sizing, orders, coach codes or studio partnerships? We answer in English and Spanish.",
     email: "Email", track: "Track an order or manage your account on our", accountPage: "account page",
@@ -97,7 +101,7 @@ const T = {
     home: "Inicio", allProducts: "Todos los productos",
     eyebrow: "Aéreos · Circo · Fuego", hero: "ELEVA TU RENDIMIENTO",
     lead: "Hecho para quienes se atreven a volar. Muñequeras, cintas, grips, protección y equipo de fuego elegidos para el entrenamiento aéreo.",
-    shopAll: "Ver todo el equipo", kits: "Kits de entrenamiento", byCat: "Compra por categoría", kitsH: "Kits Aerial Essentials", save: "Ahorra hasta 35%",
+    shopAll: "Ver todo el equipo", kits: "Kits de entrenamiento", byCat: "Compra por categoría", kitsH: "Kits de entrenamiento aéreo", save: "Ahorra hasta 35%",
     gear: "Equipo de entrenamiento", viewAll: "Ver todo", fireH: "Alianza Fire Mecca", fireSub: "Equipo de fuego hecho en EE. UU.", shopFire: "Ver Fire Mecca",
     contactH: "Contáctanos", contactP: "¿Preguntas sobre tallas, pedidos, códigos de coach o alianzas con estudios? Respondemos en español e inglés.",
     email: "Escribir a", track: "Rastrea tu pedido o administra tu cuenta en nuestra", accountPage: "página de cuenta",
@@ -305,7 +309,7 @@ function footer(switchHref) {
       </select>
       <p><a href="${esc(switchHref)}" class="lang">${esc(t.language)}</a></p></div>
   </div>
-  <div class="wrap copy">© ${new Date().getFullYear()} Aerial Needs · Ares Entertainment LLC</div>
+  <div class="wrap copy">© ${new Date().getFullYear()} Aerial Needs is operated by ${esc(BIZ.legalName)} · ${esc(BIZ_ADDR)} · <a href="tel:${BIZ.phoneHref}">${esc(BIZ.phone)}</a> · <a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a></div>
 </footer>`;
 }
 
@@ -500,9 +504,9 @@ ${fire.length ? `<section class="fire"><h2 class="sec-h">${esc(t.fireH)} <small>
   const home = abs(lp("/"));
   const ld = [
     { "@context": "https://schema.org", "@type": "OnlineStore", name: "Aerial Needs", url: SITE_URL + "/", logo: LOGO || undefined, email: cfg.email, description: cfg.home[L].description,
-      founder: { "@type": "Person", name: "Miguel Arana", jobTitle: "Aerialist and circus coach" }, parentOrganization: { "@type": "Organization", name: "Ares Entertainment LLC" },
+      founder: { "@type": "Person", name: "Miguel Arana", jobTitle: "Aerialist and circus coach" }, parentOrganization: { "@type": "Organization", name: BIZ.legalName, legalName: BIZ.legalName, address: BIZ_LD, telephone: BIZ.phone }, address: BIZ_LD, telephone: BIZ.phone,
       areaServed: ["US", "CO", "VE"], knowsLanguage: ["en", "es"], sameAs: ["https://www.instagram.com/aerialneeds.store/"],
-      contactPoint: { "@type": "ContactPoint", contactType: "customer service", email: cfg.email, availableLanguage: ["English", "Spanish"] },
+      contactPoint: { "@type": "ContactPoint", contactType: "customer service", email: cfg.email, telephone: BIZ.phone, availableLanguage: ["English", "Spanish"] },
       hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: ["US", "CO", "VE"], returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 30, returnMethod: "https://schema.org/ReturnByMail", returnFees: "https://schema.org/ReturnShippingFees" } },
     { "@context": "https://schema.org", "@type": "WebSite", name: "Aerial Needs", url: home, inLanguage: L, potentialAction: { "@type": "SearchAction", target: home + "search/?q={q}", "query-input": "required name=q" } },
   ];
@@ -548,7 +552,10 @@ function contactPage() {
   const body = `<div class="wrap narrow"><h1>${esc(t.contactH)}</h1>
 <p>${esc(t.contactP)}</p>
 <p><a class="btn btn-primary" href="mailto:${esc(cfg.email)}">${esc(t.email)} ${esc(cfg.email)}</a></p>
+<p>${L === "es" ? "Teléfono / WhatsApp" : "Phone / WhatsApp"}: <a href="tel:${BIZ.phoneHref}">${esc(BIZ.phone)}</a></p>
 <p>Instagram: <a href="https://www.instagram.com/aerialneeds.store/" rel="noopener">@aerialneeds.store</a></p>
+<h2>${L === "es" ? "Información de la empresa" : "Business information"}</h2>
+<p>${L === "es" ? "Aerial Needs es operada por" : "Aerial Needs is owned and operated by"} <strong>${esc(BIZ.legalName)}</strong>${L === "es" ? ", empresa registrada en Florida, EE. UU." : ", a Florida-registered company."}<br>${esc(BIZ_ADDR)}<br>${esc(BIZ.phone)} · ${esc(cfg.email)}</p>
 <p class="muted">${esc(t.track)} <a href="${esc(FALLBACK)}/account">${esc(t.accountPage)}</a>.</p></div>`;
   return { key: "contact", path: "/pages/contact/", html: layout({ key: "contact", title: `${t.contactH} | Aerial Needs`, description: t.contactDesc, canonical: abs(lp("/pages/contact/")), body }) };
 }
@@ -700,7 +707,7 @@ ${indexable.map((o) => `<url><loc>${abs(o.url)}</loc><lastmod>${(updated[o.key] 
 
 > ${cfg.home.en.description}
 
-Aerial Needs is an online store for aerial arts, circus and fire performance equipment, founded by Miguel Arana, an aerialist and circus coach. It is operated by Ares Entertainment LLC.
+Aerial Needs is an online store for aerial arts, circus and fire performance equipment, founded by Miguel Arana, an aerialist and circus coach. It is owned and operated by Ares Entertainment LLC, ${BIZ_ADDR}.
 
 ## Key facts
 - Ships to the United States, Colombia and Venezuela
@@ -709,7 +716,7 @@ Aerial Needs is an online store for aerial arts, circus and fire performance equ
 - Available in English (${SITE_URL}/) and Spanish (${SITE_URL}/es/); Colombian prices shown in COP
 - Fire performance gear is American-made by partner Fire Mecca
 - These accessories are not fall-protection equipment; always train with a qualified coach
-- Contact: ${cfg.email} · Instagram @aerialneeds.store
+- Contact: ${cfg.email} · ${BIZ.phone} · Instagram @aerialneeds.store
 
 ## Collections
 ${en.cols.filter((c) => c._products.length && c.handle !== "all").map((c) => `- [${c.title}](${abs(`/collections/${c.handle}/`)}): ${strip1(c.descriptionHtml)}`).join("\n")}
