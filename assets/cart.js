@@ -1,5 +1,5 @@
 // Aerial Needs storefront script: variant picker, Shopify cart (Storefront API),
-// country pricing (US / CO / VE) and search. No dependencies.
+// cart (US only) and search. No dependencies.
 (function () {
   "use strict";
   var AN = window.AN;
@@ -13,7 +13,7 @@
   };
   var TX = AN.t, ROOT = AN.base + AN.prefix;
   var LANG = " @inContext(language: " + AN.lang.toUpperCase() + ")";
-  var country = store.get(COUNTRY_KEY) || (AN.lang === "es" ? "CO" : "US");
+  var country = "US"; store.set(COUNTRY_KEY, "US"); // US-only for now
 
   function gql(query, variables) {
     return fetch(API, {
