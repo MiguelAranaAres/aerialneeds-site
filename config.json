@@ -45,10 +45,17 @@
     },
     {
       "label": {
-        "en": "Circus & Aerial",
-        "es": "Circo y aéreos"
+        "en": "Aerial Arts",
+        "es": "Artes aéreas"
       },
       "collection": "circus-aerial-arts"
+    },
+    {
+      "label": {
+        "en": "Juggling & Flow",
+        "es": "Malabares y flow"
+      },
+      "collection": "juggling-and-flow"
     },
     {
       "label": {
