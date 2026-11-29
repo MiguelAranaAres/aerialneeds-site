@@ -54,7 +54,7 @@ const T = {
   en: {
     skip: "Skip to content", menu: "Menu", search: "Search", openCart: "Open cart", cart: "Your cart", close: "Close cart",
     empty: "Your cart is empty.", subtotal: "Subtotal", taxes: "Shipping and taxes calculated at checkout.", checkout: "Checkout",
-    tagline: "Built for Those Who Dare to Fly.", shipsTo: "Ships to the United States, Colombia and Venezuela · flat $2.99 shipping · 9–14 day delivery.",
+    tagline: "Built for Those Who Dare to Fly.", shipsTo: "Ships to the United States · flat $2.99 shipping · 9–14 day delivery.",
     shop: "Shop", help: "Help", shipTo: "Ship to", country: "Country", language: "Español", contact: "Contact",
     from: "From ", soldOut: "Sold out", addToCart: "Add to cart", adding: "Adding…", unavailable: "Unavailable", remove: "Remove",
     qty: "Quantity", dec: "Decrease", inc: "Increase", image: "Image",
@@ -74,15 +74,15 @@ const T = {
     faqH: "Shipping, returns & safety",
     faq: [
       ["How long does delivery take?", "Orders arrive in 9 to 14 days. We email you tracking details once your order ships.", 1],
-      ["How much is shipping and where do you ship?", "Aerial training gear ships for a flat $2.99 to the United States, Colombia and Venezuela.", 1],
-      ["Can I return it?", "Yes, within 30 days of delivery. US orders get a replacement; Colombia and Venezuela orders get store credit. The customer pays return shipping.", 0],
+      ["How much is shipping and where do you ship?", "Aerial training gear ships for a flat $2.99 within the United States.", 1],
+      ["Can I return it?", "Yes, within 30 days of delivery for a replacement. The customer pays return shipping.", 0],
       ["Is this safety equipment?", "No. Our accessories are not fall-protection systems. Always train with a qualified coach.", 1],
     ],
     coachCode: "Have a coach code? Enter it at checkout.",
     sortBy: "Sort by", sorts: ["Featured", "Price: low to high", "Price: high to low", "Name: A–Z"],
     trust: [
       ["Chosen by a working coach", "Every product is picked by an aerialist who trains, teaches and rigs every week."],
-      ["Flat $2.99 shipping", "On aerial training gear to the United States, Colombia and Venezuela, delivered in 9–14 days."],
+      ["Flat $2.99 shipping", "On aerial training gear anywhere in the United States, delivered in 9–14 days."],
       ["30-day returns", "Not right for you? Return it within 30 days of delivery."],
     ],
     aboutH: "Built by an aerialist", aboutP: "Aerial Needs was started by Miguel Arana, an aerialist and circus coach who has spent his career in the air.", aboutLink: "Our story",
@@ -93,7 +93,7 @@ const T = {
   es: {
     skip: "Saltar al contenido", menu: "Menú", search: "Buscar", openCart: "Abrir carrito", cart: "Tu carrito", close: "Cerrar carrito",
     empty: "Tu carrito está vacío.", subtotal: "Subtotal", taxes: "El envío y los impuestos se calculan al pagar.", checkout: "Pagar",
-    tagline: "Hecho para quienes se atreven a volar.", shipsTo: "Enviamos a Estados Unidos, Colombia y Venezuela · envío fijo de $2.99 · entrega en 9 a 14 días.",
+    tagline: "Hecho para quienes se atreven a volar.", shipsTo: "Enviamos a Estados Unidos · envío fijo de $2.99 · entrega en 9 a 14 días.",
     shop: "Tienda", help: "Ayuda", shipTo: "Enviar a", country: "País", language: "English", contact: "Contacto",
     from: "Desde ", soldOut: "Agotado", addToCart: "Agregar al carrito", adding: "Agregando…", unavailable: "No disponible", remove: "Eliminar",
     qty: "Cantidad", dec: "Disminuir", inc: "Aumentar", image: "Imagen",
@@ -113,15 +113,15 @@ const T = {
     faqH: "Envíos, devoluciones y seguridad",
     faq: [
       ["¿Cuánto tarda la entrega?", "Los pedidos llegan en 9 a 14 días. Te enviamos el número de rastreo por correo cuando sale tu pedido.", 1],
-      ["¿Cuánto cuesta el envío y a dónde envían?", "El equipo de entrenamiento aéreo tiene un envío fijo de $2.99 a Estados Unidos, Colombia y Venezuela.", 1],
-      ["¿Puedo devolverlo?", "Sí, dentro de los 30 días posteriores a la entrega. Los pedidos de EE. UU. reciben un reemplazo; los de Colombia y Venezuela reciben crédito en la tienda. El cliente paga el envío de la devolución.", 0],
+      ["¿Cuánto cuesta el envío y a dónde envían?", "El equipo de entrenamiento aéreo tiene un envío fijo de $2.99 dentro de Estados Unidos.", 1],
+      ["¿Puedo devolverlo?", "Sí, dentro de los 30 días posteriores a la entrega, por un reemplazo. El cliente paga el envío de la devolución.", 0],
       ["¿Es equipo de seguridad?", "No. Nuestros accesorios no son sistemas de protección contra caídas. Entrena siempre con un coach calificado.", 1],
     ],
     coachCode: "¿Tienes un código de coach? Ingrésalo al pagar.",
     sortBy: "Ordenar por", sorts: ["Destacados", "Precio: menor a mayor", "Precio: mayor a menor", "Nombre: A–Z"],
     trust: [
       ["Elegido por un coach activo", "Cada producto lo escoge un artista aéreo que entrena, enseña y monta equipos cada semana."],
-      ["Envío fijo de $2.99", "En equipo de entrenamiento aéreo a Estados Unidos, Colombia y Venezuela, con entrega en 9 a 14 días."],
+      ["Envío fijo de $2.99", "En equipo de entrenamiento aéreo en todo Estados Unidos, con entrega en 9 a 14 días."],
       ["Devoluciones en 30 días", "¿No era lo que buscabas? Devuélvelo dentro de los 30 días posteriores a la entrega."],
     ],
     aboutH: "Creado por un artista aéreo", aboutP: "Aerial Needs fue creado por Miguel Arana, artista aéreo y coach de circo con toda una carrera en el aire.", aboutLink: "Nuestra historia",
@@ -303,10 +303,7 @@ function footer(switchHref) {
     <div><p class="foot-h">${esc(t.shop)}</p><ul>${nav}</ul></div>
     <div><p class="foot-h">${esc(t.help)}</p><ul>${PAGE_LINKS.map((p) => `<li><a href="${u(p.href)}">${esc(p.label)}</a></li>`).join("")}${pol}</ul></div>
     <div><p class="foot-h">${esc(t.shipTo)}</p>
-      <label class="sr" for="country">${esc(t.country)}</label>
-      <select id="country" class="country-select">
-        <option value="US">${L === "es" ? "Estados Unidos (USD)" : "United States (USD)"}</option><option value="CO">Colombia (COP)</option><option value="VE">Venezuela (USD)</option>
-      </select>
+      <p class="muted">${L === "es" ? "Estados Unidos (USD)" : "United States (USD)"}</p>
       <p><a href="${esc(switchHref)}" class="lang">${esc(t.language)}</a></p></div>
   </div>
   <div class="wrap copy">© ${new Date().getFullYear()} Aerial Needs is operated by ${esc(BIZ.legalName)} · ${esc(BIZ_ADDR)} · <a href="tel:${BIZ.phoneHref}">${esc(BIZ.phone)}</a> · <a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a></div>
@@ -410,11 +407,11 @@ function productPage(p, colById, { noindex = false } = {}) {
       itemCondition: "https://schema.org/NewCondition",
       name: v.title === "Default Title" ? p.title : `${p.title} – ${v.title}`,
       seller: { "@type": "Organization", name: "Aerial Needs" },
-      ...(own ? { shippingDetails: ["US", "CO", "VE"].map((cc) => ({
+      ...(own ? { shippingDetails: ["US"].map((cc) => ({
         "@type": "OfferShippingDetails",
         shippingRate: { "@type": "MonetaryAmount", value: "2.99", currency: "USD" },
         shippingDestination: { "@type": "DefinedRegion", addressCountry: cc },
-        deliveryTime: { "@type": "ShippingDeliveryTime", handlingTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 3, unitCode: "DAY" }, transitTime: { "@type": "QuantitativeValue", minValue: 8, maxValue: 11, unitCode: "DAY" } },
+        deliveryTime: { "@type": "ShippingDeliveryTime", handlingTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 2, unitCode: "DAY" }, transitTime: { "@type": "QuantitativeValue", minValue: 8, maxValue: 12, unitCode: "DAY" } },
       })) } : {}),
       hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "US", returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 30, returnMethod: "https://schema.org/ReturnByMail", returnFees: "https://schema.org/ReturnShippingFees" },
     })),
@@ -505,9 +502,9 @@ ${fire.length ? `<section class="fire"><h2 class="sec-h">${esc(t.fireH)} <small>
   const ld = [
     { "@context": "https://schema.org", "@type": "OnlineStore", name: "Aerial Needs", url: SITE_URL + "/", logo: LOGO || undefined, email: cfg.email, description: cfg.home[L].description,
       founder: { "@type": "Person", name: "Miguel Arana", jobTitle: "Aerialist and circus coach" }, parentOrganization: { "@type": "Organization", name: BIZ.legalName, legalName: BIZ.legalName, address: BIZ_LD, telephone: BIZ.phone }, address: BIZ_LD, telephone: BIZ.phone,
-      areaServed: ["US", "CO", "VE"], knowsLanguage: ["en", "es"], sameAs: ["https://www.instagram.com/aerialneeds.store/"],
+      areaServed: ["US"], knowsLanguage: ["en", "es"], sameAs: ["https://www.instagram.com/aerialneeds.store/"],
       contactPoint: { "@type": "ContactPoint", contactType: "customer service", email: cfg.email, telephone: BIZ.phone, availableLanguage: ["English", "Spanish"] },
-      hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: ["US", "CO", "VE"], returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 30, returnMethod: "https://schema.org/ReturnByMail", returnFees: "https://schema.org/ReturnShippingFees" } },
+      hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "US", returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 30, returnMethod: "https://schema.org/ReturnByMail", returnFees: "https://schema.org/ReturnShippingFees" } },
     { "@context": "https://schema.org", "@type": "WebSite", name: "Aerial Needs", url: home, inLanguage: L, potentialAction: { "@type": "SearchAction", target: home + "search/?q={q}", "query-input": "required name=q" } },
   ];
   return { key: "home", path: "/", html: layout({ key: "home", title: cfg.home[L].title, description: cfg.home[L].description, canonical: home, body, ogImage: heroImg, jsonld: ld }) };
@@ -710,10 +707,10 @@ ${indexable.map((o) => `<url><loc>${abs(o.url)}</loc><lastmod>${(updated[o.key] 
 Aerial Needs is an online store for aerial arts, circus and fire performance equipment, founded by Miguel Arana, an aerialist and circus coach. It is owned and operated by Ares Entertainment LLC, ${BIZ_ADDR}.
 
 ## Key facts
-- Ships to the United States, Colombia and Venezuela
+- Ships to the United States only
 - Aerial training gear ships for a flat $2.99, delivered in 9 to 14 days
-- 30-day returns: US orders get a replacement; Colombia and Venezuela orders get store credit
-- Available in English (${SITE_URL}/) and Spanish (${SITE_URL}/es/); Colombian prices shown in COP
+- 30-day returns for a replacement
+- Available in English (${SITE_URL}/) and Spanish (${SITE_URL}/es/); all prices in USD
 - Fire performance gear is American-made by partner Fire Mecca
 - These accessories are not fall-protection equipment; always train with a qualified coach
 - Contact: ${cfg.email} · ${BIZ.phone} · Instagram @aerialneeds.store
