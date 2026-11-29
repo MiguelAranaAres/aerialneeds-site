@@ -24,6 +24,10 @@ const BIZ_ADDR = `${BIZ.street}, ${BIZ.city}, ${BIZ.region} ${BIZ.postal}, USA`;
 const BIZ_LD = { "@type": "PostalAddress", streetAddress: BIZ.street, addressLocality: BIZ.city, addressRegion: BIZ.region, postalCode: BIZ.postal, addressCountry: BIZ.country };
 const SITE_URL = (process.env.SITE_URL || cfg.siteUrl).replace(/\/$/, "");
 const GUIDES = JSON.parse(fs.readFileSync(new URL("./content/guides.json", import.meta.url)));
+// Juggling & Flow holiday promo: free US shipping through Dec 10, 2026 (ends 23:59 US Eastern).
+// Promo text switches off automatically on the first build after that.
+const PROMO_COL = "juggling-and-flow";
+const PROMO_ON = Date.now() < Date.parse("2026-12-11T05:00:00Z");
 // BASE / PREVIEW / FALLBACK are decided at build time by resolveMode():
 // with "preview": "auto" the site stays a hidden preview on github.io until www DNS points at GitHub Pages,
 // then the next build goes live on its own (indexable, root paths, fallback to the Shopify checkout domain).
@@ -64,6 +68,8 @@ const T = {
     lead: "Built for Those Who Dare to Fly. Wrist wraps, tape, grips, protection and fire gear chosen for aerial training.",
     shopAll: "Shop all gear", kits: "Training kits", byCat: "Shop by category", kitsH: "Aerial Training Kits", save: "Everything you need in one bag",
     gear: "Training gear", viewAll: "View all", fireH: "Fire Mecca Partnership", fireSub: "American-made fire performance gear", shopFire: "Shop Fire Mecca",
+    juggleH: "Juggling & Flow", juggleSub: "Free shipping through December 10", juggleSub2: "Poi, diabolos and juggling balls", shopJuggle: "Shop Juggling & Flow",
+    announcePromo: "Free shipping on Juggling & Flow through Dec 10 · Aerial gear ships for a flat $2.99 · 30-day returns", freeShip: "Free shipping through Dec 10",
     contactH: "Contact us", contactP: "Questions about sizing, orders, coach codes or studio partnerships? We answer in English and Spanish.",
     email: "Email", track: "Track an order or manage your account on our", accountPage: "account page",
     contactDesc: "Contact Aerial Needs about orders, sizing, coach codes and studio partnerships.",
@@ -103,6 +109,8 @@ const T = {
     lead: "Hecho para quienes se atreven a volar. Muñequeras, cintas, grips, protección y equipo de fuego elegidos para el entrenamiento aéreo.",
     shopAll: "Ver todo el equipo", kits: "Kits de entrenamiento", byCat: "Compra por categoría", kitsH: "Kits de entrenamiento aéreo", save: "Todo lo que necesitas en una sola bolsa",
     gear: "Equipo de entrenamiento", viewAll: "Ver todo", fireH: "Alianza Fire Mecca", fireSub: "Equipo de fuego hecho en EE. UU.", shopFire: "Ver Fire Mecca",
+    juggleH: "Malabares y flow", juggleSub: "Envío gratis hasta el 10 de diciembre", juggleSub2: "Poi, diábolos y pelotas de malabares", shopJuggle: "Ver malabares y flow",
+    announcePromo: "Envío gratis en Malabares y flow hasta el 10 de dic. · Equipo aéreo con envío fijo de $2.99 · Devoluciones en 30 días", freeShip: "Envío gratis hasta el 10 de dic.",
     contactH: "Contáctanos", contactP: "¿Preguntas sobre tallas, pedidos, códigos de coach o alianzas con estudios? Respondemos en español e inglés.",
     email: "Escribir a", track: "Rastrea tu pedido o administra tu cuenta en nuestra", accountPage: "página de cuenta",
     contactDesc: "Contacta a Aerial Needs sobre pedidos, tallas, códigos de coach y alianzas con estudios.",
@@ -274,7 +282,7 @@ function header(switchHref) {
   const links = NAV.map((n) => `<li><a href="${u(n.href)}">${esc(n.label)}</a></li>`).join("");
   const sw = `<li><a href="${esc(switchHref)}" hreflang="${L === "en" ? "es" : "en"}" class="lang">${esc(t.language)}</a></li>`;
   return `<a class="skip" href="#main">${esc(t.skip)}</a>
-<p class="announce">${esc(t.announce)}</p>
+<p class="announce">${esc(PROMO_ON ? t.announcePromo : t.announce)}</p>
 <header class="site-header">
   <div class="wrap header-row">
     <details class="menu"><summary aria-label="${esc(t.menu)}"><span></span><span></span><span></span></summary>
@@ -385,6 +393,7 @@ function productPage(p, colById, { noindex = false } = {}) {
   const thumbs = images.length > 1 ? `<ul class="thumbs">${images.map((im, i) => `<li><button type="button" data-i="${i}" aria-label="${esc(t.image)} ${i + 1}"><img src="${esc(img(im.url, 120))}" alt="${esc(im.altText || p.title)}" width="60" height="60" loading="lazy"></button></li>`).join("")}</ul>` : "";
   const brand = p.vendor || "Aerial Needs";
   const own = brand === "Aerial Needs"; // partner products (Fire Mecca) ship on their own terms
+  const promo = PROMO_ON && p.collections.nodes.some((c) => colById[c.id]?.handle === PROMO_COL);
   const faqs = t.faq.filter((f) => own || !f[2]);
   const url = abs(lp(path_));
   const ld = {
@@ -409,7 +418,7 @@ function productPage(p, colById, { noindex = false } = {}) {
       seller: { "@type": "Organization", name: "Aerial Needs" },
       ...(own ? { shippingDetails: ["US"].map((cc) => ({
         "@type": "OfferShippingDetails",
-        shippingRate: { "@type": "MonetaryAmount", value: "2.99", currency: "USD" },
+        shippingRate: { "@type": "MonetaryAmount", value: promo ? "0.00" : "2.99", currency: "USD" },
         shippingDestination: { "@type": "DefinedRegion", addressCountry: cc },
         deliveryTime: { "@type": "ShippingDeliveryTime", handlingTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 2, unitCode: "DAY" }, transitTime: { "@type": "QuantitativeValue", minValue: 8, maxValue: 12, unitCode: "DAY" } },
       })) } : {}),
@@ -433,7 +442,7 @@ function productPage(p, colById, { noindex = false } = {}) {
       <input type="hidden" name="variant" value="${esc(firstAvail.id)}">
     </form>
     <script type="application/json" class="variants">${JSON.stringify(variantsJson).replace(/</g, "\\u003c")}</script>
-    <ul class="assure">${(own ? t.assure : t.fmAssure).map((a) => `<li>${esc(a)}</li>`).join("")}</ul>
+    <ul class="assure">${(own ? (promo ? [t.freeShip, ...t.assure.slice(1)] : t.assure) : t.fmAssure).map((a) => `<li>${esc(a)}</li>`).join("")}</ul>
     <div class="rte">${cleanHtml(p.descriptionHtml)}</div>
     <section class="faq"><h2>${esc(t.faqH)}</h2>${faqs.map((f) => `<details><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join("")}</section>
   </div>
@@ -473,6 +482,7 @@ function homePage(cols, colByHandle) {
   const best = (colByHandle["all"]?._products || []).filter((p) => !kitIds.has(p.id)).slice(0, 8);
   const heroImg = colByHandle["aerial-training-kits"]?.image?.url || show[0]?.image?.url;
   const ch = (h) => colByHandle[h]?.handle || h;
+  const juggle = colByHandle[PROMO_COL]?._products || [];
   const body = `
 <section class="hero">
   ${heroImg ? `<img class="hero-img" src="${esc(img(heroImg, 1600))}" srcset="${esc(srcset(heroImg, [600, 1000, 1600]))}" sizes="100vw" alt="${esc(colByHandle["aerial-training-kits"]?.image?.altText || t.heroAlt)}" fetchpriority="high">` : ""}
@@ -485,6 +495,7 @@ function homePage(cols, colByHandle) {
 </section>
 <div class="wrap">
 <ul class="trust">${t.trust.map((x) => `<li><strong>${esc(x[0])}</strong><span>${esc(x[1])}</span></li>`).join("")}</ul>
+${juggle.length ? `<section class="promo"><h2 class="sec-h">${esc(t.juggleH)} <small>${esc(PROMO_ON ? t.juggleSub : t.juggleSub2)}</small></h2><ul class="grid">${juggle.map((p) => card(p)).join("")}</ul><p class="center"><a class="btn btn-primary" href="${u(`/collections/${ch(PROMO_COL)}/`)}">${esc(t.shopJuggle)}</a></p></section>` : ""}
 <section><h2 class="sec-h">${esc(t.byCat)}</h2>
 <ul class="cats">${show
     .map((c) => `<li><a href="${u(`/collections/${c.handle}/`)}">${c.image ? `<img src="${esc(img(c.image.url, 500))}" srcset="${esc(srcset(c.image.url, [300, 500, 800]))}" sizes="(max-width:600px) 50vw, 300px" alt="${esc(c.image.altText || c.title)}" width="500" height="500" loading="lazy">` : ""}<span>${esc(c.title)}</span></a></li>`)
