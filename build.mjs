@@ -93,6 +93,10 @@ const T = {
     ],
     aboutH: "Built by an aerialist", aboutP: "Aerial Needs was started by Miguel Arana, an aerialist and circus coach who has spent his career in the air.", aboutLink: "Our story",
     coachH: "Coaches & studios", coachP: "Ask about our coach and studio program for you and your students.", coachLink: "Contact us",
+    partnersH: "Studio partners", partnersSub: "Where our gear trains", partners: "Partners", visitSite: "Visit website", allPartners: "Meet our partners",
+    partnersLead: "Aerial studios that train with Aerial Needs gear and recommend it to their students.",
+    partnersDesc: "Aerial and circus studios that partner with Aerial Needs.", partnerJoinH: "Run a studio or coach?",
+    partnerJoinP: "Studios and coaches get a code for their students and earn on every order placed with it.", partnerJoinLink: "Ask about the program",
     heroAlt: "Aerial training gear: wrist wraps, tape, bands and protective sleeves", guides: "Guides", guidesH: "Training guides", guidesDesc: "Short, practical guides to aerial training gear from Aerial Needs.", shopGear: "Shop the gear", read: "Read the guide",
     policyFor: "for Aerial Needs.",
   },
@@ -134,6 +138,10 @@ const T = {
     ],
     aboutH: "Creado por un artista aéreo", aboutP: "Aerial Needs fue creado por Miguel Arana, artista aéreo y coach de circo con toda una carrera en el aire.", aboutLink: "Nuestra historia",
     coachH: "Coaches y estudios", coachP: "Pregunta por nuestro programa para coaches y estudios, para ti y tus alumnos.", coachLink: "Contáctanos",
+    partnersH: "Estudios aliados", partnersSub: "Donde entrena nuestro equipo", partners: "Aliados", visitSite: "Visitar sitio web", allPartners: "Conoce a nuestros aliados",
+    partnersLead: "Estudios aéreos que entrenan con equipo de Aerial Needs y lo recomiendan a sus alumnos.",
+    partnersDesc: "Estudios aéreos y de circo aliados de Aerial Needs.", partnerJoinH: "¿Tienes un estudio o eres coach?",
+    partnerJoinP: "Los estudios y coaches reciben un código para sus alumnos y ganan con cada pedido hecho con él.", partnerJoinLink: "Pregunta por el programa",
     heroAlt: "Equipo de entrenamiento aéreo: muñequeras, cinta, bandas y protecciones", guides: "Guías", guidesH: "Guías de entrenamiento", guidesDesc: "Guías cortas y prácticas sobre equipo de entrenamiento aéreo, por Aerial Needs.", shopGear: "Compra el equipo", read: "Leer la guía",
     policyFor: "de Aerial Needs.",
   },
@@ -474,6 +482,27 @@ function collectionPage(c) {
   return { key: c.id, path: path_, html: layout({ key: c.id, title, description: desc, canonical: url, body, ogImage: c.image?.url, jsonld: [ld, bc.ld] }) };
 }
 
+// Studio partners (config.partners): logo cards that link to each partner's own website.
+const PARTNERS = cfg.partners || [];
+function partnerCards(full = false) {
+  return `<ul class="partners${full ? " partners-full" : ""}">${PARTNERS.map((pt) => {
+    const c = pt[L] || pt.en;
+    return `<li><a class="partner" href="${esc(pt.url)}" rel="noopener" target="_blank">
+  <img src="${BASE}${esc(pt.logo)}" alt="${esc(pt.name)} logo" width="160" height="160" loading="lazy">
+  <span class="partner-txt"><strong>${esc(pt.name)}</strong><span class="muted small">${esc(c.location)}</span>${full ? `<span>${esc(c.blurb)}</span>` : ""}<span class="partner-link">${esc(t.visitSite)} ↗</span></span></a></li>`;
+  }).join("")}</ul>`;
+}
+
+function partnersPage() {
+  const path_ = "/pages/partners/", bc = breadcrumbs([{ name: t.home, path: "/" }, { name: t.partnersH, path: path_ }]);
+  const ld = { "@context": "https://schema.org", "@type": "ItemList", name: t.partnersH, itemListElement: PARTNERS.map((pt, i) => ({ "@type": "ListItem", position: i + 1,
+    item: { "@type": "SportsActivityLocation", name: pt.name, url: pt.url, address: pt.address ? { "@type": "PostalAddress", ...pt.address } : undefined } })) };
+  const body = `<div class="wrap">${bc.html}<h1>${esc(t.partnersH)}</h1><p class="lead muted">${esc(t.partnersLead)}</p>
+${partnerCards(true)}
+<section class="split"><div><h2>${esc(t.partnerJoinH)}</h2><p>${esc(t.partnerJoinP)}</p><p><a class="btn btn-ghost" href="${u("/pages/contact/")}">${esc(t.partnerJoinLink)}</a></p></div></section></div>`;
+  return { key: "partners", path: path_, html: layout({ key: "partners", title: `${t.partnersH} | Aerial Needs`, description: t.partnersDesc, canonical: abs(lp(path_)), body, jsonld: [ld, bc.ld] }) };
+}
+
 function homePage(cols, colByHandle) {
   const show = cols.filter((c) => c.handle !== "all" && c._products.length);
   const kits = colByHandle["aerial-training-kits"]?._products || [];
@@ -503,6 +532,7 @@ ${juggle.length ? `<section class="promo"><h2 class="sec-h">${esc(t.juggleH)} <s
 ${kits.length ? `<section><h2 class="sec-h">${esc(t.kitsH)} <small>${esc(t.save)}</small></h2><ul class="grid">${kits.map((p) => card(p)).join("")}</ul></section>` : ""}
 ${best.length ? `<section><h2 class="sec-h">${esc(t.gear)}</h2><ul class="grid">${best.map((p) => card(p)).join("")}</ul><p class="center"><a class="btn btn-ghost" href="${u(`/collections/${ch("all")}/`)}">${esc(t.viewAll)}</a></p></section>` : ""}
 ${fire.length ? `<section class="fire"><h2 class="sec-h">${esc(t.fireH)} <small>${esc(t.fireSub)}</small></h2><ul class="grid scroller">${fire.slice(0, 12).map((p) => card(p)).join("")}</ul><p class="center"><a class="btn btn-ghost" href="${u(`/collections/${ch("fire-mecca-partnership")}/`)}">${esc(t.shopFire)}</a></p></section>` : ""}
+${PARTNERS.length ? `<section class="partners-sec"><h2 class="sec-h">${esc(t.partnersH)} <small>${esc(t.partnersSub)}</small></h2>${partnerCards()}<p class="center"><a class="btn btn-ghost" href="${u("/pages/partners/")}">${esc(t.allPartners)}</a></p></section>` : ""}
 <section><h2 class="sec-h">${esc(t.guidesH)}</h2><ul class="guide-list">${GUIDES.map((g) => `<li><a href="${u(`/guides/${g[L].slug}/`)}"><strong>${esc(g[L].title)}</strong><span>${esc(g[L].description)}</span></a></li>`).join("")}</ul></section>
 <section class="split">
   <div><h2>${esc(t.aboutH)}</h2><p>${esc(t.aboutP)}</p>${ABOUT ? `<p><a class="btn btn-ghost" href="${u(ABOUT)}">${esc(t.aboutLink)}</a></p>` : ""}</div>
@@ -629,6 +659,7 @@ async function main() {
   for (const loc of LOCALES) {
     const d = D[loc];
     addAlt("home", loc, "/"); addAlt("contact", loc, "/pages/contact/"); addAlt("search", loc, "/search/"); addAlt("guides", loc, "/guides/");
+    if (PARTNERS.length) addAlt("partners", loc, "/pages/partners/");
     for (const g of GUIDES) addAlt("guide:" + g.key, loc, `/guides/${g[loc].slug}/`);
     for (const p of [...d.products, ...d.unlisted]) addAlt(p.id, loc, `/products/${p.handle}/`);
     for (const dp of cfg.directPages || []) addAlt("page:" + dp.handle, loc, `/pages/${dp.handle}/`);
@@ -649,7 +680,7 @@ async function main() {
       .map(({ n, c }) => ({ label: n.label[loc] || n.label.en, href: `/collections/${c.handle}/` }));
     POLICIES = d.policies;
     const pages = d.pages.filter((p) => (enPageHandle[p.id] || p.handle) !== "contact");
-    PAGE_LINKS = [...pages.map((p) => ({ label: p.title, href: `/pages/${p.handle}/` })), { label: t.guides, href: "/guides/" }, { label: t.contact, href: "/pages/contact/" }];
+    PAGE_LINKS = [...pages.map((p) => ({ label: p.title, href: `/pages/${p.handle}/` })), { label: t.guides, href: "/guides/" }, ...(PARTNERS.length ? [{ label: t.partners, href: "/pages/partners/" }] : []), { label: t.contact, href: "/pages/contact/" }];
     const about = pages.find((p) => enPageHandle[p.id] === "about");
     ABOUT = about ? `/pages/${about.handle}/` : "";
 
@@ -662,6 +693,7 @@ async function main() {
     for (const pg of pages)
       out.push(simplePage({ key: pg.id, path: `/pages/${pg.handle}/`, title: pg.seo?.title || `${pg.title} | Aerial Needs`, heading: pg.title, bodyHtml: cleanHtml(pg.body), description: pg.seo?.description || clip(strip(pg.body), 155) }));
     out.push(contactPage());
+    if (PARTNERS.length) out.push(partnersPage());
     out.push(guidesIndex());
     for (const g of GUIDES) out.push(guidePage(g, d));
     for (const pol of POLICIES)
@@ -723,6 +755,7 @@ Aerial Needs is an online store for aerial arts, circus and fire performance equ
 - 30-day returns for a replacement
 - Available in English (${SITE_URL}/) and Spanish (${SITE_URL}/es/); all prices in USD
 - Fire performance gear is American-made by partner Fire Mecca
+${PARTNERS.map((pt) => `- Studio partner: [${pt.name}](${pt.url}), ${pt.en.location}`).join("\n")}
 - These accessories are not fall-protection equipment; always train with a qualified coach
 - Contact: ${cfg.email} · ${BIZ.phone} · Instagram @aerialneeds.store
 

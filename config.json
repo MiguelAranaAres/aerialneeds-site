@@ -168,5 +168,27 @@
         "html": "<p><em>Tu estilo, bajo otra luz.</em></p><p>Monturas cuadradas con clips magnéticos intercambiables, pensadas para pasar de la oficina o la universidad a tus planes al aire libre.</p>"
       }
     }
+  ],
+  "partners": [
+    {
+      "name": "Levitate Studios NYC",
+      "url": "https://www.levitatestudios.nyc/",
+      "logo": "/assets/partners/levitate-studios-nyc.png",
+      "address": {
+        "streetAddress": "315 West 110th Street",
+        "addressLocality": "New York",
+        "addressRegion": "NY",
+        "postalCode": "10026",
+        "addressCountry": "US"
+      },
+      "en": {
+        "location": "Upper West Side & Harlem, New York",
+        "blurb": "An inclusive aerial boutique teaching silks, lyra, hammock and straps, plus flexibility, workshops and a kids program."
+      },
+      "es": {
+        "location": "Upper West Side y Harlem, Nueva York",
+        "blurb": "Un estudio aéreo inclusivo donde se enseñan telas, lira, hamaca y straps, además de flexibilidad, talleres y un programa para niños."
+      }
+    }
   ]
 }
