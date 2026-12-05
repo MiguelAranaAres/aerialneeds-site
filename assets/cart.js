@@ -15,10 +15,17 @@
   var LANG = " @inContext(language: " + AN.lang.toUpperCase() + ")";
   var country = "US"; store.set(COUNTRY_KEY, "US"); // US-only for now
 
+  // Shopify Analytics bus (assets/shopify-analytics.js); absent on preview builds or when analytics is off.
+  function shopifyAnalytics() { return window.Shopify && window.Shopify.analytics; }
+
   function gql(query, variables) {
+    var headers = { "Content-Type": "application/json", "X-Shopify-Storefront-Access-Token": AN.token };
+    // Visitor tokens tie the cart, and so the checkout and order, to this visit in Shopify Analytics.
+    var sa = shopifyAnalytics(), th = sa && sa.trackingHeaders ? sa.trackingHeaders() : {};
+    for (var k in th) headers[k] = th[k];
     return fetch(API, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Shopify-Storefront-Access-Token": AN.token },
+      headers: headers,
       body: JSON.stringify({ query: query, variables: variables || {} })
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (j.errors) throw new Error(j.errors[0].message);
@@ -40,7 +47,7 @@
 
   // ---------------- cart ----------------
   var CART_FIELDS = "id checkoutUrl totalQuantity cost { subtotalAmount { amount currencyCode } } " +
-    "lines(first: 100) { nodes { id quantity cost { totalAmount { amount currencyCode } } merchandise { ... on ProductVariant { id title image { url } product { title handle } } } } }";
+    "lines(first: 100) { nodes { id quantity cost { totalAmount { amount currencyCode } } merchandise { ... on ProductVariant { id title sku price { amount currencyCode } image { url } product { id title handle vendor productType } } } } }";
   var cart = null;
   var drawer = $(".cart-drawer"), backdrop = $(".cart-backdrop");
 
@@ -98,13 +105,16 @@
     });
   }
 
-  // Analytics: report add-to-cart to GA4 / Meta Pixel when they are loaded on the page
+  // Analytics: report add-to-cart to GA4 / Meta Pixel / Shopify when they are loaded on the page
   function track(variantId, qty) {
     try {
       var title = (document.querySelector(".pdp-info h1") || {}).textContent || "";
       var item = { item_id: String(variantId).split("/").pop(), item_name: title.trim(), quantity: qty };
       if (window.gtag) window.gtag("event", "add_to_cart", { items: [item] });
       if (window.fbq) window.fbq("track", "AddToCart", { content_ids: [item.item_id], content_type: "product" });
+      // Shopify Analytics: the added line, with the quantity that was just added
+      var sa = shopifyAnalytics(), line = cart && cart.lines.nodes.filter(function (l) { return l.merchandise.id === variantId; })[0];
+      if (sa && line) sa.publish("product_added_to_cart", { cart: { id: cart.id }, currentLine: { id: line.id, quantity: qty, merchandise: line.merchandise } });
     } catch (e) {}
   }
 
@@ -251,7 +261,15 @@
   // ---------------- search ----------------
   var sForm = $(".search-form");
   if (sForm) {
-    var q = $("#q"), out = $(".search-results"), meta = $(".search-meta"), index = null;
+    var q = $("#q"), out = $(".search-results"), meta = $(".search-meta"), index = null, searchTimer = null, lastSearch = null;
+    // Shopify Analytics: report a search once the shopper stops typing
+    var reportSearch = function (term) {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(function () {
+        var sa = shopifyAnalytics();
+        if (sa && term && term !== lastSearch) { lastSearch = term; sa.publish("search_viewed", { searchTerm: term }); }
+      }, 1200);
+    };
     var norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); };
     var run = function () {
       var term = norm(q.value.trim());
@@ -260,6 +278,7 @@
       var words = term.split(/\s+/);
       var hits = index.filter(function (p) { var hay = norm(p.t + " " + p.k); return words.every(function (w) { return hay.indexOf(w) > -1; }); });
       meta.textContent = hits.length + " " + (hits.length === 1 ? TX.results : TX.resultsPl);
+      reportSearch(q.value.trim());
       out.innerHTML = hits.map(function (p) {
         return '<li class="card"><a href="' + ROOT + "/products/" + esc(p.h) + '/"><div class="card-img"><img src="' + esc(img(p.i, 500)) + '" alt="" loading="lazy" width="500" height="500"></div>' +
           '<p class="card-title">' + esc(p.t) + '</p><p class="card-price">' + (p.f ? TX.from : "") + esc(p.p) + "</p></a></li>";

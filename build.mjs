@@ -151,6 +151,7 @@ const PREFIX = { en: "", es: "/es" };
 
 // ---------- per-locale state (set before rendering each language) ----------
 let L = "en", t = T.en, NAV = [], POLICIES = [], PAGE_LINKS = [], LOGO = "", ABOUT = "";
+let SHOP_ID = ""; // gid://shopify/Shop/… for Shopify Analytics (from the Storefront API, or config shopifyShopId)
 
 // ---------- helpers ----------
 const esc = (s = "") =>
@@ -205,7 +206,7 @@ async function fetchLocale(lang) {
     after = d.products.pageInfo.hasNextPage ? d.products.pageInfo.endCursor : null;
   } while (after);
   const d = await sf(`query ${ctx} {
-    shop { name description brand { logo { image { url } } }
+    shop { id name description brand { logo { image { url } } }
       privacyPolicy { id handle title body } refundPolicy { id handle title body }
       shippingPolicy { id handle title body } termsOfService { id handle title body } }
     collections(first: 50) { nodes { id handle title descriptionHtml updatedAt seo { title description } image { url altText }
@@ -232,18 +233,38 @@ function altLinks(key) {
     (a.en ? `\n<link rel="alternate" hreflang="x-default" href="${esc(abs(a.en))}">` : "");
 }
 
-function analytics() {
+// Parent domain shared by the site and the Shopify checkout (www.aerialneeds.com + shop.aerialneeds.com → .aerialneeds.com).
+function sharedCookieDomain(a, b) {
+  const x = a.split(".").reverse(), y = b.split(".").reverse(), same = [];
+  for (let i = 0; i < Math.min(x.length, y.length) && x[i] === y[i]; i++) same.push(x[i]);
+  return same.length >= 2 ? "." + same.reverse().join(".") : "";
+}
+
+function analytics(track) {
   if (PREVIEW) return "";
   const ga = cfg.ga4Id, px = cfg.metaPixelId;
   const checkoutHost = new URL(cfg.checkoutOrigin).hostname;
+  // Shopify Analytics (sessions, live view, conversion funnel in Shopify admin) — see assets/shopify-analytics.js.
+  const shopify = cfg.shopifyAnalytics !== false && SHOP_ID;
+  const shopifyCfg = {
+    locale: L, country: "US", currency: { active: "USD" },
+    customerPrivacy: { config: { isHeadless: true, asyncConsent: true, asyncVisitorState: true, consentDomain: new URL(cfg.checkoutOrigin).host, storefrontAccessToken: cfg.storefrontToken } },
+  };
+  const ansa = { shopId: SHOP_ID, cookieDomain: sharedCookieDomain(new URL(SITE_URL).hostname, checkoutHost) };
+  const json = (o) => JSON.stringify(o).replace(/</g, "\\u003c");
   return [
     ga ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(ga)}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config",${JSON.stringify(ga)},{linker:{domains:[${JSON.stringify(new URL(SITE_URL).hostname)},${JSON.stringify(checkoutHost)}]}});</script>` : "",
     px ? `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");fbq("init",${JSON.stringify(px)});fbq("track","PageView");</script>` : "",
+    shopify ? `<script type="application/json" id="an-track">${json(track || { type: "page" })}</script>
+<script>window.Shopify=${json(shopifyCfg)};window.ANSA=${json(ansa)};</script>
+<script src="${BASE}/assets/shopify-analytics.js?v=${BUILD_ID}" defer></script>
+<script src="https://cdn.shopify.com/shopifycloud/consent-tracking-api/v0.2/consent-tracking-api.js" defer crossorigin="anonymous"></script>
+<script src="https://cdn.shopify.com/storefront/analytics/shopify.js" defer crossorigin="anonymous"></script>` : "",
   ].filter(Boolean).join("\n");
 }
 
-function layout({ key, title, description, canonical, body, ogImage, jsonld = [], noindex = false, ogType = "website" }) {
+function layout({ key, title, description, canonical, body, ogImage, jsonld = [], noindex = false, ogType = "website", track }) {
   const robots = PREVIEW || noindex ? `<meta name="robots" content="noindex, nofollow">` : "";
   const ld = jsonld.map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`).join("\n");
   const other = L === "en" ? "es" : "en";
@@ -270,7 +291,7 @@ ${ogImage ? `<meta property="og:image" content="${esc(img(ogImage, 1200))}">` : 
 <link rel="icon" href="${BASE}/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${BASE}/assets/style.css?v=${BUILD_ID}">
 ${ld}
-${analytics()}
+${analytics(track)}
 </head>
 <body>
 ${header(switchHref)}
@@ -458,7 +479,8 @@ function productPage(p, colById, { noindex = false } = {}) {
 <div class="sticky-buy" hidden><div class="sb-txt"><strong>${esc(p.title)}</strong><span class="sb-price"></span></div><button class="btn btn-primary" type="submit" form="buy"></button></div>
 ${related.length ? `<section class="related"><h2>${esc(t.moreFrom)} ${esc(mainCol.title)}</h2><ul class="grid">${related.map((r) => card(r)).join("")}</ul></section>` : ""}
 </div>`;
-  return { key: p.id, path: path_, noindex, html: layout({ key: p.id, title, description: desc, canonical: url, body, ogImage: images[0]?.url, ogType: "product", jsonld: [ld, bc.ld, faqLd], noindex }) };
+  const track = { type: "product", products: [{ id: p.id, variantId: firstAvail.id, title: p.title, variantTitle: firstAvail.title, vendor: brand, productType: p.productType || undefined, price: firstAvail.price, quantity: 1 }] };
+  return { key: p.id, path: path_, noindex, html: layout({ key: p.id, title, description: desc, canonical: url, body, ogImage: images[0]?.url, ogType: "product", jsonld: [ld, bc.ld, faqLd], noindex, track }) };
 }
 
 function collectionPage(c) {
@@ -479,7 +501,7 @@ function collectionPage(c) {
 <header class="col-head"><h1>${esc(name)}</h1>${c.descriptionHtml ? `<div class="rte col-desc">${cleanHtml(c.descriptionHtml)}</div>` : ""}</header>
 <div class="sortbar"><label for="sort">${esc(t.sortBy)}</label> <select id="sort">${t.sorts.map((x, i) => `<option value="${i}">${esc(x)}</option>`).join("")}</select></div>
 <ul class="grid sortable">${c._products.map((p, i) => card(p, i < 4)).join("")}</ul></div>`;
-  return { key: c.id, path: path_, html: layout({ key: c.id, title, description: desc, canonical: url, body, ogImage: c.image?.url, jsonld: [ld, bc.ld] }) };
+  return { key: c.id, path: path_, html: layout({ key: c.id, title, description: desc, canonical: url, body, ogImage: c.image?.url, jsonld: [ld, bc.ld], track: { type: "collection", collection: { id: c.id, handle: c.handle } } }) };
 }
 
 // Studio partners (config.partners): logo cards that link to each partner's own website.
@@ -602,7 +624,7 @@ function searchPage() {
   const body = `<div class="wrap"><h1>${esc(t.search)}</h1>
 <form class="search-form" role="search"><label class="sr" for="q">${esc(t.searchProducts)}</label><input id="q" name="q" type="search" placeholder="${esc(t.searchP)}" autocomplete="off"></form>
 <p class="muted search-meta"></p><ul class="grid search-results"></ul></div>`;
-  return { key: "search", path: "/search/", html: layout({ key: "search", title: `${t.search} | Aerial Needs`, description: t.searchDesc, canonical: abs(lp("/search/")), body, noindex: true }) };
+  return { key: "search", path: "/search/", html: layout({ key: "search", title: `${t.search} | Aerial Needs`, description: t.searchDesc, canonical: abs(lp("/search/")), body, noindex: true, track: { type: "search" } }) };
 }
 
 function notFound() {
@@ -642,6 +664,8 @@ async function main() {
     raw = { en: await fetchLocale("en"), es: await fetchLocale("es") };
   }
   const D = { en: prepare(raw.en), es: prepare(raw.es) };
+  SHOP_ID = cfg.shopifyShopId || raw.en.shop?.id || "";
+  if (!SHOP_ID && cfg.shopifyAnalytics !== false) console.warn("Shopify Analytics off: no shop id (add shopifyShopId to config.json).");
 
   // English handle for each collection/page id (config refers to English handles; contact is excluded by handle in EN)
   const enColHandle = Object.fromEntries(D.en.cols.map((c) => [c.id, c.handle]));

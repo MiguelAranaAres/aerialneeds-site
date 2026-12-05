@@ -119,6 +119,8 @@
   },
   "ga4Id": "G-4C1FCBBERE",
   "metaPixelId": "",
+  "shopifyAnalytics": true,
+  "shopifyShopId": "gid://shopify/Shop/67077996619",
   "unlistedProducts": [
     "myopia-polarized-magnet-sunglasses-women-men-clip-on-glasses-square-optic-spectacle-6-in-1-eyeglass-frames-0-5-to-10",
     "zd-original-spider-man-4inch-green-goblin-doctor-octopus-venom-action-figures-miles-gwen-electro-scarlet-spider-2099-rhino-toys",
