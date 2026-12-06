@@ -191,6 +191,26 @@
         "location": "Upper West Side y Harlem, Nueva York",
         "blurb": "Un estudio aéreo inclusivo donde se enseñan telas, lira, hamaca y straps, además de flexibilidad, talleres y un programa para niños."
       }
+    },
+    {
+      "name": "Believe Fitness Studio",
+      "url": "https://believefitnessstudio.com/",
+      "logo": "/assets/partners/believe-fitness-studio.svg",
+      "address": {
+        "streetAddress": "11822 Teale Street",
+        "addressLocality": "Culver City",
+        "addressRegion": "CA",
+        "postalCode": "90230",
+        "addressCountry": "US"
+      },
+      "en": {
+        "location": "Culver City, Los Angeles",
+        "blurb": "A pole and aerial arts studio teaching silks, lyra, hammock, rope, trapeze and pole, plus flexibility, conditioning and kids classes."
+      },
+      "es": {
+        "location": "Culver City, Los Ángeles",
+        "blurb": "Un estudio de pole y artes aéreas donde se enseñan telas, lira, hamaca, cuerda, trapecio y pole, además de flexibilidad, acondicionamiento y clases para niños."
+      }
     }
   ],
   "featured": {
