@@ -98,7 +98,7 @@ const T = {
     partnersDesc: "Aerial and circus studios that partner with Aerial Needs.", partnerJoinH: "Run a studio or coach?",
     partnerJoinP: "Studios and coaches get a code for their students and earn on every order placed with it.", partnerJoinLink: "Ask about the program",
     heroAlt: "Aerial training gear: wrist wraps, tape, bands and protective sleeves", guides: "Guides", guidesH: "Training guides", guidesDesc: "Short, practical guides to aerial training gear from Aerial Needs.", shopGear: "Shop the gear", read: "Read the guide",
-    policyFor: "for Aerial Needs.",
+    policyFor: "for Aerial Needs.", prev: "Previous", next: "Next",
   },
   es: {
     skip: "Saltar al contenido", menu: "Menú", search: "Buscar", openCart: "Abrir carrito", cart: "Tu carrito", close: "Cerrar carrito",
@@ -143,13 +143,14 @@ const T = {
     partnersDesc: "Estudios aéreos y de circo aliados de Aerial Needs.", partnerJoinH: "¿Tienes un estudio o eres coach?",
     partnerJoinP: "Los estudios y coaches reciben un código para sus alumnos y ganan con cada pedido hecho con él.", partnerJoinLink: "Pregunta por el programa",
     heroAlt: "Equipo de entrenamiento aéreo: muñequeras, cinta, bandas y protecciones", guides: "Guías", guidesH: "Guías de entrenamiento", guidesDesc: "Guías cortas y prácticas sobre equipo de entrenamiento aéreo, por Aerial Needs.", shopGear: "Compra el equipo", read: "Leer la guía",
-    policyFor: "de Aerial Needs.",
+    policyFor: "de Aerial Needs.", prev: "Anterior", next: "Siguiente",
   },
 };
 const LOCALES = ["en", "es"];
 const PREFIX = { en: "", es: "/es" };
 
 // ---------- per-locale state (set before rendering each language) ----------
+let FEATURED_IDS = {};
 let L = "en", t = T.en, NAV = [], POLICIES = [], PAGE_LINKS = [], LOGO = "", ABOUT = "";
 let SHOP_ID = ""; // gid://shopify/Shop/… for Shopify Analytics (from the Storefront API, or config shopifyShopId)
 
@@ -525,7 +526,7 @@ ${partnerCards(true)}
   return { key: "partners", path: path_, html: layout({ key: "partners", title: `${t.partnersH} | Aerial Needs`, description: t.partnersDesc, canonical: abs(lp(path_)), body, jsonld: [ld, bc.ld] }) };
 }
 
-function homePage(cols, colByHandle) {
+function homePage(cols, colByHandle, d) {
   const show = cols.filter((c) => c.handle !== "all" && c._products.length);
   const kits = colByHandle["aerial-training-kits"]?._products || [];
   const fire = colByHandle["fire-mecca-partnership"]?._products || [];
@@ -533,7 +534,10 @@ function homePage(cols, colByHandle) {
   const best = (colByHandle["all"]?._products || []).filter((p) => !kitIds.has(p.id)).slice(0, 8);
   const heroImg = colByHandle["aerial-training-kits"]?.image?.url || show[0]?.image?.url;
   const ch = (h) => colByHandle[h]?.handle || h;
-  const juggle = colByHandle[PROMO_COL]?._products || [];
+  const F = cfg.featured, Fl = F?.[L];
+  const byId = Object.fromEntries((d?.products || []).map((p) => [p.id, p]));
+  const fprods = F ? (F.products || []).map((h) => byId[FEATURED_IDS[h]]).filter(Boolean) : [];
+  const fcmp = Fl?.compare ? Fl.compare.items.map((it) => ({ ...it, p: byId[FEATURED_IDS[it.handle]] })).filter((it) => it.p) : [];
   const body = `
 <section class="hero">
   ${heroImg ? `<img class="hero-img" src="${esc(img(heroImg, 1600))}" srcset="${esc(srcset(heroImg, [600, 1000, 1600]))}" sizes="100vw" alt="${esc(colByHandle["aerial-training-kits"]?.image?.altText || t.heroAlt)}" fetchpriority="high">` : ""}
@@ -546,7 +550,10 @@ function homePage(cols, colByHandle) {
 </section>
 <div class="wrap">
 <ul class="trust">${t.trust.map((x) => `<li><strong>${esc(x[0])}</strong><span>${esc(x[1])}</span></li>`).join("")}</ul>
-${juggle.length ? `<section class="promo"><h2 class="sec-h">${esc(t.juggleH)} <small>${esc(PROMO_ON ? t.juggleSub : t.juggleSub2)}</small></h2><ul class="grid">${juggle.map((p) => card(p)).join("")}</ul><p class="center"><a class="btn btn-primary" href="${u(`/collections/${ch(PROMO_COL)}/`)}">${esc(t.shopJuggle)}</a></p></section>` : ""}
+${fprods.length ? `<section class="featured"><h2 class="sec-h">${esc(Fl.title)} <small>${esc(Fl.sub)}</small></h2>
+<div class="carousel"><button class="car-btn prev" type="button" aria-label="${esc(t.prev)}">&#8249;</button><ul class="grid scroller car-track">${fprods.map((p) => card(p)).join("")}</ul><button class="car-btn next" type="button" aria-label="${esc(t.next)}">&#8250;</button></div>
+${fcmp.length === 2 ? `<div class="compare"><h3>${esc(Fl.compare.title)}</h3><div class="compare-grid">${fcmp.map((it) => `<a class="compare-card" href="${u(`/products/${it.p.handle}/`)}"><span class="compare-tag">${esc(it.label)}</span><strong>${esc(it.name)}</strong><p>${esc(it.text)}</p><span class="compare-price">${priceHtml(it.p)}</span></a>`).join("")}</div><p class="compare-note">${esc(Fl.compare.note)}</p></div>` : ""}
+${F.link ? `<p class="center"><a class="btn btn-primary" href="${u(F.link.replace(/^\/collections\/([^/]+)\/$/, (m, h) => `/collections/${ch(h)}/`))}">${esc(Fl.cta)}</a></p>` : ""}</section>` : ""}
 <section><h2 class="sec-h">${esc(t.byCat)}</h2>
 <ul class="cats">${show
     .map((c) => `<li><a href="${u(`/collections/${c.handle}/`)}">${c.image ? `<img src="${esc(img(c.image.url, 500))}" srcset="${esc(srcset(c.image.url, [300, 500, 800]))}" sizes="(max-width:600px) 50vw, 300px" alt="${esc(c.image.altText || c.title)}" width="500" height="500" loading="lazy">` : ""}<span>${esc(c.title)}</span></a></li>`)
@@ -664,6 +671,8 @@ async function main() {
     raw = { en: await fetchLocale("en"), es: await fetchLocale("es") };
   }
   const D = { en: prepare(raw.en), es: prepare(raw.es) };
+  FEATURED_IDS = Object.fromEntries((cfg.featured?.products || []).concat((cfg.featured?.en?.compare?.items || []).map((i) => i.handle)).map((h) => [h, D.en.byHandle[h]?.id]).filter(([, id]) => id));
+  for (const h of cfg.featured?.products || []) if (!FEATURED_IDS[h]) console.warn(`Featured product not found or not published: ${h}`);
   SHOP_ID = cfg.shopifyShopId || raw.en.shop?.id || "";
   if (!SHOP_ID && cfg.shopifyAnalytics !== false) console.warn("Shopify Analytics off: no shop id (add shopifyShopId to config.json).");
 
@@ -709,7 +718,7 @@ async function main() {
     ABOUT = about ? `/pages/${about.handle}/` : "";
 
     const out = [];
-    out.push(homePage(d.cols, d.colByEnHandle));
+    out.push(homePage(d.cols, d.colByEnHandle, d));
     for (const c of d.cols) if (c._products.length) out.push(collectionPage(c));
     for (const p of d.products) out.push(productPage(p, d.colById));
     for (const p of d.unlisted) out.push(productPage(p, d.colById, { noindex: true }));

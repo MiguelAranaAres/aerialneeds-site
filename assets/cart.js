@@ -291,6 +291,32 @@
     sForm.addEventListener("submit", function (e) { e.preventDefault(); });
   }
 
+  // Featured carousel: arrow buttons + auto-advance (pauses on hover/touch; respects reduced motion)
+  $$(".carousel").forEach(function (c) {
+    var tr = c.querySelector(".car-track"), pv = c.querySelector(".prev"), nx = c.querySelector(".next");
+    if (!tr) return;
+    var step = function () { var li = tr.querySelector("li"); return li ? li.getBoundingClientRect().width + 18 : 240; };
+    var upd = function () {
+      var max = tr.scrollWidth - tr.clientWidth - 2;
+      c.classList.toggle("can-scroll", max > 0);
+      if (pv) pv.disabled = tr.scrollLeft <= 2;
+      if (nx) nx.disabled = tr.scrollLeft >= max;
+    };
+    if (pv) pv.addEventListener("click", function () { tr.scrollBy({ left: -step() }); });
+    if (nx) nx.addEventListener("click", function () { tr.scrollBy({ left: step() }); });
+    tr.addEventListener("scroll", upd, { passive: true });
+    window.addEventListener("resize", upd);
+    upd();
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var hold = false;
+    ["mouseenter", "touchstart", "focusin"].forEach(function (ev) { c.addEventListener(ev, function () { hold = true; }, { passive: true }); });
+    ["mouseleave", "focusout"].forEach(function (ev) { c.addEventListener(ev, function () { hold = false; }); });
+    setInterval(function () {
+      if (hold || document.hidden || tr.scrollWidth <= tr.clientWidth + 2) return;
+      if (tr.scrollLeft >= tr.scrollWidth - tr.clientWidth - 2) tr.scrollTo({ left: 0 }); else tr.scrollBy({ left: step() });
+    }, 4000);
+  });
+
   loadCart();
   applyCountryPrices();
 })();

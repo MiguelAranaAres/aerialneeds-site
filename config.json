@@ -192,5 +192,61 @@
         "blurb": "Un estudio aéreo inclusivo donde se enseñan telas, lira, hamaca y straps, además de flexibilidad, talleres y un programa para niños."
       }
     }
-  ]
+  ],
+  "featured": {
+    "_note": "Homepage 'Featured this week' carousel. To rotate, change products (English handles, in order) and the text. Set compare to null when there is no comparison.",
+    "products": [
+      "cotton-wrist-wraps-aerial-training",
+      "breathable-wrist-brace-aerial-handstands-pair",
+      "aerial-needs-pre-wrap-wrist-bandage",
+      "aerial-elbow-guards-pair"
+    ],
+    "link": "/collections/grip-and-tape/",
+    "en": {
+      "title": "Featured this week",
+      "sub": "Wrist support for straps season",
+      "cta": "Shop wrist care",
+      "compare": {
+        "title": "Two ways to wrap your wrists",
+        "note": "Neither one is better than the other. It comes down to how you like to train.",
+        "items": [
+          {
+            "handle": "cotton-wrist-wraps-aerial-training",
+            "label": "Traditional",
+            "name": "Cotton Wrist Wraps (3 m)",
+            "text": "The classic wrist wrap most aerialists grew up with. About 3 m (10 ft) of cotton that you wind around the wrist and close with hook-and-loop, so you set exactly how snug it feels and where the support sits."
+          },
+          {
+            "handle": "breathable-wrist-brace-aerial-handstands-pair",
+            "label": "Modern",
+            "name": "Breathable Wrist Brace",
+            "text": "A modern take on the wrist wrap. Thin, breathable fabric with just two velcro straps: less wrapping, on in seconds, and the same snug support between sets."
+          }
+        ]
+      }
+    },
+    "es": {
+      "title": "Destacados de la semana",
+      "sub": "Soporte de muñeca para la temporada de straps",
+      "cta": "Ver cuidado de muñecas",
+      "compare": {
+        "title": "Dos formas de proteger tus muñecas",
+        "note": "Ninguna es mejor que la otra. Depende de cómo te guste entrenar.",
+        "items": [
+          {
+            "handle": "cotton-wrist-wraps-aerial-training",
+            "label": "Tradicional",
+            "name": "Muñequeras de algodón (3 m)",
+            "text": "La muñequera clásica con la que entrena la mayoría de aerialistas. Unos 3 m de algodón que enrollas en la muñeca y cierras con velcro, para ajustar exactamente la presión y dónde va el soporte."
+          },
+          {
+            "handle": "breathable-wrist-brace-aerial-handstands-pair",
+            "label": "Moderna",
+            "name": "Muñequera transpirable",
+            "text": "Una versión moderna de la muñequera. Tela delgada y transpirable con solo dos velcros: menos vueltas, se pone en segundos y da el mismo soporte firme entre series."
+          }
+        ]
+      }
+    }
+  }
 }

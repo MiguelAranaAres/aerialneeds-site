@@ -204,3 +204,23 @@ section{margin:56px 0}
 .partners-full{grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr))}
 .partners-full .partner{padding:24px 26px;gap:24px}
 .partners-full .partner img{width:120px;height:120px}
+/* Featured this week: carousel + wrap comparison */
+.featured{margin-top:8px}
+.carousel{position:relative}
+.car-track{grid-auto-columns:minmax(220px,260px);scroll-behavior:smooth;scrollbar-width:none}
+.car-track::-webkit-scrollbar{display:none}
+.car-btn{position:absolute;top:38%;z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:1.6rem;line-height:1;cursor:pointer;display:none}
+.carousel.can-scroll .car-btn{display:block}
+.car-btn.prev{left:-12px}.car-btn.next{right:-12px}
+.car-btn[disabled]{opacity:.3;cursor:default}
+.compare{margin-top:26px}
+.compare h3{margin:0 0 12px}
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.compare-card{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;transition:border-color .2s}
+.compare-card:hover{border-color:var(--amber)}
+.compare-card strong{display:block;font-size:1.05rem;margin:6px 0}
+.compare-card p{margin:0 0 10px;color:var(--muted,#bbb);line-height:1.5}
+.compare-tag{display:inline-block;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);border-bottom:2px solid var(--mag);padding-bottom:2px}
+.compare-price{color:var(--amber);font-weight:600}
+.compare-note{margin:12px 0 0;font-style:italic;opacity:.85}
+@media (max-width:700px){.compare-grid{grid-template-columns:1fr}.car-btn{display:none!important}}
