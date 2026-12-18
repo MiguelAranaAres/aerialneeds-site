@@ -91,6 +91,9 @@ const T = {
       ["Flat $2.99 shipping", "On aerial training gear anywhere in the United States, delivered in 9–14 days."],
       ["30-day returns", "Not right for you? Return it within 30 days of delivery."],
     ],
+    ey: { cats: "Shop", kits: "Best value", feat: "This week", story: "Our story", partners: "Studio partners", fire: "Partner brand", guides: "Learn" },
+    catsSub: "Aerial, rigging, flow and fire gear", partnersH2: "Where our gear trains", guidesSub: "Short, practical guides from a working coach",
+    founderAlt: "Miguel Arana, founder of Aerial Needs, on an aerial pole by the beach", heroAltNew: "Aerialist performing on aerial straps at a night show",
     aboutH: "Built by an aerialist", aboutP: "Aerial Needs was started by Miguel Arana, an aerialist and circus coach who has spent his career in the air.", aboutLink: "Our story",
     coachH: "Coaches & studios", coachP: "Ask about our coach and studio program for you and your students.", coachLink: "Contact us",
     partnersH: "Studio partners", partnersSub: "Where our gear trains", partners: "Partners", visitSite: "Visit website", allPartners: "Meet our partners",
@@ -136,6 +139,9 @@ const T = {
       ["Envío fijo de $2.99", "En equipo de entrenamiento aéreo en todo Estados Unidos, con entrega en 9 a 14 días."],
       ["Devoluciones en 30 días", "¿No era lo que buscabas? Devuélvelo dentro de los 30 días posteriores a la entrega."],
     ],
+    ey: { cats: "Compra", kits: "Mejor valor", feat: "Esta semana", story: "Nuestra historia", partners: "Estudios aliados", fire: "Marca aliada", guides: "Aprende" },
+    catsSub: "Equipo aéreo, de rigging, flow y fuego", partnersH2: "Donde entrena nuestro equipo", guidesSub: "Guías cortas y prácticas de un coach activo",
+    founderAlt: "Miguel Arana, fundador de Aerial Needs, en un pole aéreo junto a la playa", heroAltNew: "Artista aéreo en straps durante un show nocturno",
     aboutH: "Creado por un artista aéreo", aboutP: "Aerial Needs fue creado por Miguel Arana, artista aéreo y coach de circo con toda una carrera en el aire.", aboutLink: "Nuestra historia",
     coachH: "Coaches y estudios", coachP: "Pregunta por nuestro programa para coaches y estudios, para ti y tus alumnos.", coachLink: "Contáctanos",
     partnersH: "Estudios aliados", partnersSub: "Donde entrena nuestro equipo", partners: "Aliados", visitSite: "Visitar sitio web", allPartners: "Conoce a nuestros aliados",
@@ -290,6 +296,7 @@ ${ogImage ? `<meta property="og:image" content="${esc(img(ogImage, 1200))}">` : 
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
 <link rel="icon" href="${BASE}/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="${BASE}/assets/fonts/jost-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${BASE}/assets/style.css?v=${BUILD_ID}">
 ${ld}
 ${analytics(track)}
@@ -318,7 +325,7 @@ function header(switchHref) {
     <details class="menu"><summary aria-label="${esc(t.menu)}"><span></span><span></span><span></span></summary>
       <nav class="menu-panel" aria-label="Main"><ul>${links}<li><a href="${u("/search/")}">${esc(t.search)}</a></li>${sw}</ul></nav></details>
     <a class="logo" href="${u("/")}" aria-label="Aerial Needs">${
-      LOGO ? `<img src="${esc(img(LOGO, 400))}" alt="Aerial Needs" width="200" height="50">` : `<span class="logo-a">AERIAL</span><span class="logo-n">NEEDS</span>`
+      `<img src="${BASE}/assets/brand/logo-stacked-color.svg" alt="Aerial Needs" width="92" height="40">`
     }</a>
     <nav class="desk-nav" aria-label="Main"><ul>${links}</ul></nav>
     <div class="header-tools">
@@ -335,7 +342,7 @@ function footer(switchHref) {
   const nav = NAV.map((n) => `<li><a href="${u(n.href)}">${esc(n.label)}</a></li>`).join("");
   return `<footer class="site-footer">
   <div class="wrap footer-grid">
-    <div><p class="foot-brand">AERIAL NEEDS</p><p>${esc(t.tagline)}</p>
+    <div><p class="foot-brand"><img src="${BASE}/assets/brand/logo-horizontal-color.svg" alt="Aerial Needs" width="224" height="26" loading="lazy"></p><p>${esc(t.tagline)}</p>
       <p class="muted">${esc(t.shipsTo)}</p>
       <p><a href="https://www.instagram.com/aerialneeds.store/" rel="noopener">Instagram @aerialneeds.store</a></p></div>
     <div><p class="foot-h">${esc(t.shop)}</p><ul>${nav}</ul></div>
@@ -538,35 +545,41 @@ function homePage(cols, colByHandle, d) {
   const byId = Object.fromEntries((d?.products || []).map((p) => [p.id, p]));
   const fprods = F ? (F.products || []).map((h) => byId[FEATURED_IDS[h]]).filter(Boolean) : [];
   const fcmp = Fl?.compare ? Fl.compare.items.map((it) => ({ ...it, p: byId[FEATURED_IDS[it.handle]] })).filter((it) => it.p) : [];
+  const sh = (ey, title, sub) => `<header class="sec-head">${ey ? `<p class="eyebrow">${esc(ey)}</p>` : ""}<h2>${esc(title)}</h2>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}</header>`;
+  const icons = [
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h11v10H2zM13 10h4l3 3v3h-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6" cy="17.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="17.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  ];
   const body = `
 <section class="hero">
-  ${heroImg ? `<img class="hero-img" src="${esc(img(heroImg, 1600))}" srcset="${esc(srcset(heroImg, [600, 1000, 1600]))}" sizes="100vw" alt="${esc(colByHandle["aerial-training-kits"]?.image?.altText || t.heroAlt)}" fetchpriority="high">` : ""}
+  <picture class="hero-media"><source type="image/webp" srcset="${BASE}/assets/img/hero-straps-600.webp 600w, ${BASE}/assets/img/hero-straps-1000.webp 1000w" sizes="(max-width:899px) 100vw, 45vw"><img class="hero-img" src="${BASE}/assets/img/hero-straps-1000.webp" alt="${esc(t.heroAltNew)}" width="1000" height="1778" fetchpriority="high"></picture>
   <div class="wrap hero-txt">
     <p class="eyebrow">${esc(t.eyebrow)}</p>
     <h1>${esc(t.hero)}</h1>
     <p class="lead">${esc(t.lead)}</p>
-    <p><a class="btn btn-primary" href="${u(`/collections/${ch("all")}/`)}">${esc(t.shopAll)}</a> <a class="btn btn-ghost" href="${u(`/collections/${ch("aerial-training-kits")}/`)}">${esc(t.kits)}</a></p>
+    <div class="btn-row"><a class="btn btn-primary" href="${u(`/collections/${ch("all")}/`)}">${esc(t.shopAll)}</a><a class="btn btn-ghost" href="${u(`/collections/${ch("aerial-training-kits")}/`)}">${esc(t.kits)}</a></div>
   </div>
 </section>
 <div class="wrap">
-<ul class="trust">${t.trust.map((x) => `<li><strong>${esc(x[0])}</strong><span>${esc(x[1])}</span></li>`).join("")}</ul>
-${fprods.length ? `<section class="featured"><h2 class="sec-h">${esc(Fl.title)} <small>${esc(Fl.sub)}</small></h2>
-<div class="carousel"><button class="car-btn prev" type="button" aria-label="${esc(t.prev)}">&#8249;</button><ul class="grid scroller car-track">${fprods.map((p) => card(p)).join("")}</ul><button class="car-btn next" type="button" aria-label="${esc(t.next)}">&#8250;</button></div>
-${fcmp.length === 2 ? `<div class="compare"><h3>${esc(Fl.compare.title)}</h3><div class="compare-grid">${fcmp.map((it) => `<a class="compare-card" href="${u(`/products/${it.p.handle}/`)}"><span class="compare-tag">${esc(it.label)}</span><strong>${esc(it.name)}</strong><p>${esc(it.text)}</p><span class="compare-price">${priceHtml(it.p)}</span></a>`).join("")}</div><p class="compare-note">${esc(Fl.compare.note)}</p></div>` : ""}
-${F.link ? `<p class="center"><a class="btn btn-primary" href="${u(F.link.replace(/^\/collections\/([^/]+)\/$/, (m, h) => `/collections/${ch(h)}/`))}">${esc(Fl.cta)}</a></p>` : ""}</section>` : ""}
-<section><h2 class="sec-h">${esc(t.byCat)}</h2>
+<ul class="trust">${t.trust.map((x, i) => `<li><span class="trust-ic">${icons[i] || ""}</span><div><strong>${esc(x[0])}</strong><span>${esc(x[1])}</span></div></li>`).join("")}</ul>
+<section class="sec">${sh(t.ey.cats, t.byCat, t.catsSub)}
 <ul class="cats">${show
     .map((c) => `<li><a href="${u(`/collections/${c.handle}/`)}">${c.image ? `<img src="${esc(img(c.image.url, 500))}" srcset="${esc(srcset(c.image.url, [300, 500, 800]))}" sizes="(max-width:600px) 50vw, 300px" alt="${esc(c.image.altText || c.title)}" width="500" height="500" loading="lazy">` : ""}<span>${esc(c.title)}</span></a></li>`)
     .join("")}</ul></section>
-${kits.length ? `<section><h2 class="sec-h">${esc(t.kitsH)} <small>${esc(t.save)}</small></h2><ul class="grid">${kits.map((p) => card(p)).join("")}</ul></section>` : ""}
-${best.length ? `<section><h2 class="sec-h">${esc(t.gear)}</h2><ul class="grid">${best.map((p) => card(p)).join("")}</ul><p class="center"><a class="btn btn-ghost" href="${u(`/collections/${ch("all")}/`)}">${esc(t.viewAll)}</a></p></section>` : ""}
-${fire.length ? `<section class="fire"><h2 class="sec-h">${esc(t.fireH)} <small>${esc(t.fireSub)}</small></h2><ul class="grid scroller">${fire.slice(0, 12).map((p) => card(p)).join("")}</ul><p class="center"><a class="btn btn-ghost" href="${u(`/collections/${ch("fire-mecca-partnership")}/`)}">${esc(t.shopFire)}</a></p></section>` : ""}
-${PARTNERS.length ? `<section class="partners-sec"><h2 class="sec-h">${esc(t.partnersH)} <small>${esc(t.partnersSub)}</small></h2>${partnerCards()}<p class="center"><a class="btn btn-ghost" href="${u("/pages/partners/")}">${esc(t.allPartners)}</a></p></section>` : ""}
-<section><h2 class="sec-h">${esc(t.guidesH)}</h2><ul class="guide-list">${GUIDES.map((g) => `<li><a href="${u(`/guides/${g[L].slug}/`)}"><strong>${esc(g[L].title)}</strong><span>${esc(g[L].description)}</span></a></li>`).join("")}</ul></section>
-<section class="split">
-  <div><h2>${esc(t.aboutH)}</h2><p>${esc(t.aboutP)}</p>${ABOUT ? `<p><a class="btn btn-ghost" href="${u(ABOUT)}">${esc(t.aboutLink)}</a></p>` : ""}</div>
-  <div><h2>${esc(t.coachH)}</h2><p>${esc(t.coachP)}</p><p><a class="btn btn-ghost" href="${u("/pages/contact/")}">${esc(t.coachLink)}</a></p></div>
+${kits.length ? `<section class="sec">${sh(t.ey.kits, t.kitsH, t.save)}<ul class="grid grid-kits">${kits.map((p) => card(p)).join("")}</ul></section>` : ""}
+${fprods.length ? `<section class="sec featured">${sh(t.ey.feat, Fl.title, Fl.sub)}
+<div class="carousel"><button class="car-btn prev" type="button" aria-label="${esc(t.prev)}">&#8249;</button><ul class="grid scroller car-track">${fprods.map((p) => card(p)).join("")}</ul><button class="car-btn next" type="button" aria-label="${esc(t.next)}">&#8250;</button></div>
+${fcmp.length === 2 ? `<div class="compare"><h3>${esc(Fl.compare.title)}</h3><div class="compare-grid">${fcmp.map((it) => `<a class="compare-card" href="${u(`/products/${it.p.handle}/`)}"><span class="compare-tag">${esc(it.label)}</span><strong>${esc(it.name)}</strong><p>${esc(it.text)}</p><span class="compare-price">${priceHtml(it.p)}</span></a>`).join("")}</div><p class="compare-note">${esc(Fl.compare.note)}</p></div>` : ""}
+${F.link ? `<p class="sec-cta"><a class="btn btn-primary" href="${u(F.link.replace(/^\/collections\/([^/]+)\/$/, (m, h) => `/collections/${ch(h)}/`))}">${esc(Fl.cta)}</a></p>` : ""}</section>` : ""}
+<section class="sec founder">
+  <picture class="founder-media"><source type="image/webp" srcset="${BASE}/assets/img/founder-500.webp 500w, ${BASE}/assets/img/founder-900.webp 900w" sizes="(max-width:899px) 100vw, 40vw"><img src="${BASE}/assets/img/founder-900.webp" alt="${esc(t.founderAlt)}" width="900" height="1350" loading="lazy"></picture>
+  <div class="founder-txt">${sh(t.ey.story, t.aboutH, "")}<p class="lead">${esc(t.aboutP)}</p>${ABOUT ? `<p><a class="btn btn-ghost" href="${u(ABOUT)}">${esc(t.aboutLink)}</a></p>` : ""}
+    <div class="founder-coach"><h3>${esc(t.coachH)}</h3><p>${esc(t.coachP)}</p><p><a class="text-link" href="${u("/pages/contact/")}">${esc(t.coachLink)} →</a></p></div></div>
 </section>
+${PARTNERS.length ? `<section class="sec partners-sec">${sh(t.ey.partners, t.partnersH2, "")}${partnerCards()}<p class="sec-cta"><a class="btn btn-ghost" href="${u("/pages/partners/")}">${esc(t.allPartners)}</a></p></section>` : ""}
+${fire.length ? `<section class="sec fire">${sh(t.ey.fire, t.fireH, t.fireSub)}<ul class="grid">${fire.slice(0, 4).map((p) => card(p)).join("")}</ul><p class="sec-cta"><a class="btn btn-ghost" href="${u(`/collections/${ch("fire-mecca-partnership")}/`)}">${esc(t.shopFire)}</a></p></section>` : ""}
+<section class="sec">${sh(t.ey.guides, t.guidesH, t.guidesSub)}<ul class="guide-list">${GUIDES.slice(0, 3).map((g) => `<li><a href="${u(`/guides/${g[L].slug}/`)}"><strong>${esc(g[L].title)}</strong><span>${esc(g[L].description)}</span></a></li>`).join("")}</ul></section>
 </div>`;
   const home = abs(lp("/"));
   const ld = [

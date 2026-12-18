@@ -149,7 +149,7 @@
       return Object.keys(sel).every(function (k) { return v.o[k] === sel[k]; });
     })[0];
   }
-  function syncVariant() {
+  function syncVariant(e) {
     var v = currentVariant(), btn = $(".add", form);
     $$(".opt", form).forEach(function (fs) {
       var c = $("input:checked", fs); $(".opt-val", fs).textContent = c ? c.value : "";
@@ -170,7 +170,7 @@
     var price = (pdpPrices && pdpPrices[v.id]) || v.p;
     var cmp = country === "US" && v.c ? '<s class="was">' + money(v.c) + "</s> " : "";
     $(".pdp-price").innerHTML = cmp + "<span>" + money(price) + "</span>";
-    if (v.i) {
+    if (v.i && e && e.type === "change") {
       var g = $(".gallery"), idx = $$(".gallery img").findIndex(function (im) { return im.src.split("?")[0] === v.i.split("?")[0]; });
       if (idx > -1) g.scrollTo({ left: g.clientWidth * idx, behavior: "smooth" });
     }
