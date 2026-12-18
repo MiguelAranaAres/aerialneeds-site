@@ -7,9 +7,9 @@
   --text:#e4e4e6;--muted:#a6a6ab;--mag:#ac2067;--mag-h:#c22a78;--mag-text:#c35e92;--amber:#faaf40;
   --img-bg:#fff;
   --r:12px;--wrap:1200px;
-  /* type: Gravesend Sans + Futura PT once licensed; Jost (OFL) until then */
-  --display:"Gravesend Sans","Jost","Jost Fallback",Futura,"Century Gothic",sans-serif;
-  --sub:"Futura PT","Jost","Jost Fallback",Futura,sans-serif;
+  /* type: Jost (free, SIL Open Font License, self-hosted) is the brand font */
+  --display:"Jost","Jost Fallback",Futura,"Century Gothic",sans-serif;
+  --sub:"Jost","Jost Fallback",Futura,sans-serif;
   --body:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   /* fluid modular scale: ~1.2 on phones, ~1.333 on desktop (rem + vw so zoom still works) */
   --fs-0:.8125rem;
