@@ -278,3 +278,13 @@ section{margin:var(--section) 0}
 .grid-kits .card-title{font-family:var(--display);font-weight:700;font-size:1.05rem}
 .compare{margin-top:var(--s-7)}
 .featured .carousel{margin-top:0}
+
+/* layout fixes after the phase-1 preview review */
+.logo{flex-shrink:0}
+@media (min-width:1181px) and (max-width:1360px){.desk-nav ul{gap:14px}.desk-nav a{letter-spacing:.05em}}
+.cats span{left:var(--s-3);right:var(--s-3);bottom:var(--s-3);font-size:clamp(.78rem,.7rem + .3vw,.95rem);letter-spacing:.04em;overflow-wrap:break-word}
+@media (max-width:600px){.cats{grid-template-columns:1fr 1fr}.cats li:last-child:nth-child(odd){grid-column:span 2}.cats li:last-child:nth-child(odd) a{aspect-ratio:2/1}}
+@media (min-width:900px){.scroller{grid-auto-columns:calc((100% - 3 * var(--s-5)) / 4)}}
+.compare h3,.compare-card strong{font-family:var(--display)}
+@media (min-width:901px){.pdp-media{position:sticky;top:88px;align-self:start}}
+@media (min-width:900px){.cats span{font-size:.75rem;letter-spacing:.03em}}
