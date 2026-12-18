@@ -93,7 +93,7 @@ const T = {
     ],
     ey: { cats: "Shop", kits: "Best value", feat: "This week", story: "Our story", partners: "Studio partners", fire: "Partner brand", guides: "Learn" },
     catsSub: "Aerial, rigging, flow and fire gear", partnersH2: "Where our gear trains", guidesSub: "Short, practical guides from a working coach",
-    founderAlt: "Miguel Arana, founder of Aerial Needs, on an aerial pole by the beach", heroAltNew: "Aerialist performing on aerial straps at a night show",
+    founderAlt: "Miguel Arana, founder of Aerial Needs, in a hand-to-hand aerial straps duo on the beach", heroAltNew: "Aerialist performing on aerial straps at a night show",
     aboutH: "Built by an aerialist", aboutP: "Aerial Needs was started by Miguel Arana, an aerialist and circus coach who has spent his career in the air.", aboutLink: "Our story",
     coachH: "Coaches & studios", coachP: "Ask about our coach and studio program for you and your students.", coachLink: "Contact us",
     partnersH: "Studio partners", partnersSub: "Where our gear trains", partners: "Partners", visitSite: "Visit website", allPartners: "Meet our partners",
@@ -141,7 +141,7 @@ const T = {
     ],
     ey: { cats: "Compra", kits: "Mejor valor", feat: "Esta semana", story: "Nuestra historia", partners: "Estudios aliados", fire: "Marca aliada", guides: "Aprende" },
     catsSub: "Equipo aéreo, de rigging, flow y fuego", partnersH2: "Donde entrena nuestro equipo", guidesSub: "Guías cortas y prácticas de un coach activo",
-    founderAlt: "Miguel Arana, fundador de Aerial Needs, en un pole aéreo junto a la playa", heroAltNew: "Artista aéreo en straps durante un show nocturno",
+    founderAlt: "Miguel Arana, fundador de Aerial Needs, en un dúo de straps aéreos mano a mano en la playa", heroAltNew: "Artista aéreo en straps durante un show nocturno",
     aboutH: "Creado por un artista aéreo", aboutP: "Aerial Needs fue creado por Miguel Arana, artista aéreo y coach de circo con toda una carrera en el aire.", aboutLink: "Nuestra historia",
     coachH: "Coaches y estudios", coachP: "Pregunta por nuestro programa para coaches y estudios, para ti y tus alumnos.", coachLink: "Contáctanos",
     partnersH: "Estudios aliados", partnersSub: "Donde entrena nuestro equipo", partners: "Aliados", visitSite: "Visitar sitio web", allPartners: "Conoce a nuestros aliados",
@@ -573,7 +573,7 @@ ${fprods.length ? `<section class="sec featured">${sh(t.ey.feat, Fl.title, Fl.su
 ${fcmp.length === 2 ? `<div class="compare"><h3>${esc(Fl.compare.title)}</h3><div class="compare-grid">${fcmp.map((it) => `<a class="compare-card" href="${u(`/products/${it.p.handle}/`)}"><span class="compare-tag">${esc(it.label)}</span><strong>${esc(it.name)}</strong><p>${esc(it.text)}</p><span class="compare-price">${priceHtml(it.p)}</span></a>`).join("")}</div><p class="compare-note">${esc(Fl.compare.note)}</p></div>` : ""}
 ${F.link ? `<p class="sec-cta"><a class="btn btn-primary" href="${u(F.link.replace(/^\/collections\/([^/]+)\/$/, (m, h) => `/collections/${ch(h)}/`))}">${esc(Fl.cta)}</a></p>` : ""}</section>` : ""}
 <section class="sec founder">
-  <picture class="founder-media"><source type="image/webp" srcset="${BASE}/assets/img/founder-500.webp 500w, ${BASE}/assets/img/founder-900.webp 900w" sizes="(max-width:899px) 100vw, 40vw"><img src="${BASE}/assets/img/founder-900.webp" alt="${esc(t.founderAlt)}" width="900" height="1350" loading="lazy"></picture>
+  <picture class="founder-media"><source type="image/webp" srcset="${BASE}/assets/img/founder-500.webp 500w, ${BASE}/assets/img/founder-900.webp 900w" sizes="(max-width:899px) 100vw, 40vw"><img src="${BASE}/assets/img/founder-900.webp" alt="${esc(t.founderAlt)}" width="900" height="1125" loading="lazy"></picture>
   <div class="founder-txt">${sh(t.ey.story, t.aboutH, "")}<p class="lead">${esc(t.aboutP)}</p>${ABOUT ? `<p><a class="btn btn-ghost" href="${u(ABOUT)}">${esc(t.aboutLink)}</a></p>` : ""}
     <div class="founder-coach"><h3>${esc(t.coachH)}</h3><p>${esc(t.coachP)}</p><p><a class="text-link" href="${u("/pages/contact/")}">${esc(t.coachLink)} →</a></p></div></div>
 </section>

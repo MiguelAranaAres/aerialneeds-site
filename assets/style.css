@@ -269,7 +269,7 @@ section{margin:var(--section) 0}
 
 /* founder story + coach program */
 .founder{display:grid;gap:var(--s-6);align-items:center}
-.founder-media img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;border-radius:var(--r)}
+.founder-media img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 50%;border-radius:var(--r)}
 .founder-txt .lead{margin-bottom:var(--s-5)}
 .founder-coach{margin-top:var(--s-6);padding-top:var(--s-5);border-top:1px solid var(--line)}
 .founder-coach h3{margin:0 0 var(--s-2);text-transform:uppercase;letter-spacing:.03em;font-size:1rem}
