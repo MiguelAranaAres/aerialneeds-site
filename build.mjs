@@ -377,10 +377,15 @@ function priceHtml(p) {
   return `${was}<span data-price-pid="${esc(p.id)}" data-from="${from ? 1 : 0}">${from}${money(min)}</span>`;
 }
 
+// Edited product photos (grey studio background) get a grey card; products whose photos are still the
+// original white-background shots (Fire Mecca, elbow guards, diabolo, Premium Kit, unlisted items) keep a white card.
+const GREY_PHOTO = /\/(g2-[^/?]+|aerial-(starter|standard)-kit-contents-v2[^/?]*)\.(jpe?g|png|webp)/i;
+const imgBgClass = (p) => (p.featuredImage && GREY_PHOTO.test(p.featuredImage.url) ? "" : " img-white");
+
 function card(p, eager = false) {
   const im = p.featuredImage;
   return `<li class="card" data-price="${Number(p.priceRange.minVariantPrice.amount)}" data-title="${esc(p.title)}"><a href="${u(`/products/${p.handle}/`)}">
-  <div class="card-img">${
+  <div class="card-img${imgBgClass(p)}">${
     im
       ? `<img src="${esc(img(im.url, 500))}" srcset="${esc(srcset(im.url, [300, 500, 800]))}" sizes="(max-width:600px) 50vw, 280px" alt="${esc(im.altText || p.title)}" width="500" height="500" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
       : ""
@@ -466,7 +471,7 @@ function productPage(p, colById, { noindex = false } = {}) {
   const related = mainCol ? mainCol._products.filter((x) => x.id !== p.id).slice(0, 4) : [];
   const body = `<div class="wrap">${bc.html}
 <article class="pdp">
-  <div class="pdp-media"><ul class="gallery">${gallery}</ul>${thumbs}</div>
+  <div class="pdp-media${imgBgClass(p)}"><ul class="gallery">${gallery}</ul>${thumbs}</div>
   <div class="pdp-info">
     ${brand !== "Aerial Needs" ? `<p class="vendor">${esc(brand)}</p>` : ""}
     <h1>${esc(p.title)}</h1>

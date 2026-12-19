@@ -1,4 +1,4 @@
-"""Aerial Needs product photo standard: cut out product, place on charcoal studio background,
+"""Aerial Needs product photo standard: cut out product, place on grey studio background,
 center at ~80% fill, 2048x2048 square, soft floor shadow. Usage: photo.py IN OUT [--fill 0.8]"""
 import sys, numpy as np, cv2
 from PIL import Image, ImageFilter
@@ -6,10 +6,10 @@ from rembg import remove, new_session
 S = 2048
 SESSION = None
 def studio_bg():
-    # charcoal seamless with a soft center light (#2a2a2e center -> #18181a edges)
+    # grey seamless with a soft center light (#5c5c62 center -> #242428 edges), the storefront photo standard
     y, x = np.mgrid[0:S, 0:S].astype(np.float32)
-    d = np.sqrt(((x - S/2) / (S*0.75))**2 + ((y - S*0.42) / (S*0.75))**2).clip(0, 1)
-    c0, c1 = np.array([44, 44, 48], np.float32), np.array([22, 22, 24], np.float32)
+    d = (np.sqrt(((x - S/2) / (S*0.62))**2 + ((y - S*0.45) / (S*0.62))**2).clip(0, 1)) ** 1.2
+    c0, c1 = np.array([92, 92, 98], np.float32), np.array([36, 36, 40], np.float32)
     img = (c0 * (1 - d[..., None]) + c1 * d[..., None])
     noise = np.random.default_rng(1).normal(0, 1.2, img.shape)  # avoid banding
     return Image.fromarray((img + noise).clip(0, 255).astype(np.uint8))

@@ -5,7 +5,7 @@
   /* color: Material-style dark surfaces; magenta = act, amber = notice */
   --bg:#121212;--panel:#1c1c1e;--panel-2:#242427;--line:#2e2e32;--char:#404041;
   --text:#e4e4e6;--muted:#a6a6ab;--mag:#ac2067;--mag-h:#c22a78;--mag-text:#c35e92;--amber:#faaf40;
-  --img-bg:#fff;
+  --img-bg:#2a2a2e; /* matches the edge of the grey studio photos */
   --r:12px;--wrap:1200px;
   /* type: Jost (free, SIL Open Font License, self-hosted) is the brand font */
   --display:"Jost","Jost Fallback",Futura,"Century Gothic",sans-serif;
@@ -288,3 +288,6 @@ section{margin:var(--section) 0}
 .compare h3,.compare-card strong{font-family:var(--display)}
 @media (min-width:901px){.pdp-media{position:sticky;top:88px;align-self:start}}
 @media (min-width:900px){.cats span{font-size:.75rem;letter-spacing:.03em}}
+
+/* products still on white-background photos keep a white card */
+.img-white{--img-bg:#fff}

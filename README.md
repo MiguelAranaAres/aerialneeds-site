@@ -16,6 +16,6 @@ Changing a product in Shopify? It shows up on the site at the next rebuild (≤4
 ## Brand tools (`tools/`)
 - `tools/logo.py FONT FONT OUTDIR` — rebuilds the SVG logo family (stacked, horizontal, AN submark, favicon) from Jost:
   `python3 tools/logo.py assets/fonts/jost-var.woff2 assets/fonts/jost-var.woff2 assets/brand`
-- `tools/photo.py IN OUT [fill]` — product photo standard: cut out product, charcoal studio background,
+- `tools/photo.py IN OUT [fill]` — product photo standard: cut out product, grey studio background,
   centered at ~80% fill, 2048×2048. Needs `pip install "rembg[cpu]" opencv-python pillow`.
   White-background shots use an edge flood-fill (keeps white trim); other shots use rembg. Review every output.
